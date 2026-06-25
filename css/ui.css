@@ -1,0 +1,386 @@
+/* css/ui.css — pixel chrome for NH.Menus (DOM overlay in #ui-layer).
+   Owned by Agent 11. Uses the theme vars declared in css/base.css:
+   --panel --panel2 --border --border2 --orange --orange-l --teal --teal-d
+   --gold --red --blue --green --text --text-dim --ink.
+   Panels are sized in % / vmin so they scale with the integer-scaled canvas. */
+
+/* All UI is monospace + crisp pixels. */
+.nh-backdrop,
+.nh-sidenav,
+.nh-panel,
+.nh-panel * {
+  font-family: "Courier New", ui-monospace, monospace;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  box-sizing: border-box;
+}
+.nh-icon,
+.nh-panel canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+/* ---- dim backdrop behind any open panel ---- */
+.nh-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 6, 11, 0.62);
+  z-index: 10;
+}
+
+/* =========================================================================
+   Beveled dark-metal panel
+   - dark fill, light top/left + dark bottom/right inset = riveted-metal look
+   ========================================================================= */
+.nh-panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+
+  width: 64%;
+  max-width: 460px;
+  min-width: 220px;
+  max-height: 84%;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  color: var(--text);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.18)),
+    var(--panel);
+  border: 2px solid var(--border2);
+  border-top-color: var(--border2);
+  border-left-color: var(--border2);
+  border-right-color: var(--ink);
+  border-bottom-color: var(--ink);
+  box-shadow:
+    inset 0 0 0 2px var(--panel2),
+    inset 0 0 0 3px var(--border),
+    0 6px 0 rgba(0,0,0,0.5),
+    0 0 0 1px var(--ink);
+  padding: 0;
+}
+
+/* Riveted corner studs (pure CSS, drawn as radial dots in the corners). */
+.nh-panel::before,
+.nh-panel::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 6px;
+  left: 0;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(circle, var(--border2) 40%, var(--ink) 60%, transparent 62%),
+    radial-gradient(circle, var(--border2) 40%, var(--ink) 60%, transparent 62%);
+  background-size: 6px 6px, 6px 6px;
+}
+.nh-panel::before { top: 5px;  background-position: 6px center, calc(100% - 6px) center; }
+.nh-panel::after  { bottom: 5px; background-position: 6px center, calc(100% - 6px) center; }
+
+/* ---- panel header ---- */
+.nh-panel-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 8px 14px;
+  background: linear-gradient(180deg, var(--panel2), var(--panel));
+  border-bottom: 2px solid var(--ink);
+  box-shadow: inset 0 1px 0 var(--border2), inset 0 -2px 0 rgba(0,0,0,0.4);
+}
+.nh-panel-title {
+  margin: 0;
+  font-size: clamp(11px, 2.4vmin, 18px);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--orange);
+  text-shadow: 1px 1px 0 var(--ink);
+}
+
+/* ✕ close button */
+.nh-x {
+  appearance: none;
+  cursor: pointer;
+  width: 22px;
+  height: 22px;
+  line-height: 18px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  background: linear-gradient(180deg, var(--panel2), var(--panel));
+  border: 2px solid var(--border);
+  border-top-color: var(--border2);
+  border-left-color: var(--border2);
+  border-right-color: var(--ink);
+  border-bottom-color: var(--ink);
+  padding: 0;
+}
+.nh-x:hover { color: var(--red); border-color: var(--red); }
+.nh-x:active { transform: translateY(1px); }
+
+/* ---- panel body (scrolls if content overflows) ---- */
+.nh-panel-body {
+  padding: 12px;
+  overflow-y: auto;
+  font-size: clamp(9px, 1.8vmin, 13px);
+  line-height: 1.4;
+  color: var(--text);
+}
+.nh-panel-body::-webkit-scrollbar { width: 8px; }
+.nh-panel-body::-webkit-scrollbar-thumb { background: var(--border); border: 1px solid var(--ink); }
+.nh-panel-body::-webkit-scrollbar-track { background: var(--panel2); }
+
+/* =========================================================================
+   Shared beveled buttons (USE / CLOSE / nav / toggle)
+   ========================================================================= */
+.nh-btn {
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: 1px;
+  font-size: clamp(9px, 1.8vmin, 13px);
+  color: var(--ink);
+  padding: 6px 14px;
+  background: linear-gradient(180deg, var(--orange-l), var(--orange));
+  border: 2px solid var(--gold);
+  border-top-color: var(--orange-l);
+  border-left-color: var(--orange-l);
+  border-right-color: var(--ink);
+  border-bottom-color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+}
+.nh-btn:hover { filter: brightness(1.1); }
+.nh-btn:active { transform: translateY(1px); filter: brightness(0.92); }
+.nh-btn-wide { display: block; width: 100%; text-align: center; }
+.nh-btn-use { background: linear-gradient(180deg, #8fe06a, var(--green)); border-color: #cfe; border-right-color: var(--ink); border-bottom-color: var(--ink); color: var(--ink); }
+
+/* =========================================================================
+   INVENTORY
+   ========================================================================= */
+.nh-inv-body { display: flex; gap: 12px; align-items: stretch; }
+.nh-inv-grid {
+  flex: 1 1 60%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 8px;
+  align-content: start;
+  min-height: 120px;
+}
+.nh-inv-empty {
+  grid-column: 1 / -1;
+  color: var(--text-dim);
+  text-align: center;
+  padding: 24px 0;
+}
+.nh-slot {
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px 5px;
+  background: linear-gradient(180deg, var(--panel2), var(--panel));
+  border: 2px solid var(--border);
+  border-top-color: var(--border2);
+  border-left-color: var(--border2);
+  border-right-color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.nh-slot:hover { border-color: var(--teal); }
+.nh-slot-sel { border-color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange); }
+.nh-slot-icon { width: 32px; height: 32px; }
+.nh-slot-name {
+  font-size: clamp(7px, 1.4vmin, 10px);
+  color: var(--text);
+  text-align: center;
+  line-height: 1.1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nh-slot-qty {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--gold);
+  background: rgba(8,10,15,0.8);
+  padding: 0 2px;
+  text-shadow: 1px 1px 0 var(--ink);
+}
+
+/* tooltip card (matches the sheet's VAPE card) */
+.nh-tooltip {
+  flex: 1 1 40%;
+  min-width: 120px;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.05)), var(--panel2);
+  border: 2px solid var(--border2);
+  border-right-color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.nh-tip-top { display: flex; gap: 8px; align-items: center; }
+.nh-tip-icon { width: 40px; height: 40px; flex: 0 0 40px; }
+.nh-tip-titlecol { display: flex; flex-direction: column; }
+.nh-tip-name { font-weight: 700; color: var(--text); font-size: clamp(10px, 2vmin, 14px); }
+.nh-tip-type { font-size: 8px; letter-spacing: 2px; color: var(--text-dim); }
+.nh-tip-desc { color: var(--text-dim); font-size: clamp(8px, 1.6vmin, 11px); line-height: 1.4; }
+.nh-tip-stat {
+  font-weight: 700;
+  font-size: clamp(9px, 1.8vmin, 13px);
+  padding: 2px 0;
+}
+.nh-tip-stat-pos { color: var(--green); text-shadow: 1px 1px 0 var(--ink); }
+.nh-tip-footer { margin-top: 2px; }
+.nh-tip-note { color: var(--text-dim); font-size: 9px; font-style: italic; }
+
+/* =========================================================================
+   EQUIP
+   ========================================================================= */
+.nh-equip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.nh-equip-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: linear-gradient(180deg, var(--panel2), var(--panel));
+  border: 2px solid var(--border);
+  border-top-color: var(--border2);
+  border-left-color: var(--border2);
+  border-right-color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.nh-equip-slot .nh-slot-icon { flex: 0 0 32px; }
+.nh-equip-label { font-size: 8px; letter-spacing: 1px; color: var(--text-dim); }
+.nh-equip-val { font-weight: 700; color: var(--teal); }
+.nh-equip-note { margin-top: 10px; color: var(--text-dim); font-style: italic; text-align: center; }
+
+/* =========================================================================
+   MAP
+   ========================================================================= */
+.nh-map-floor {
+  font-size: clamp(12px, 2.6vmin, 18px);
+  font-weight: 700;
+  color: var(--gold);
+  text-align: center;
+  padding: 6px;
+  margin-bottom: 8px;
+  background: var(--panel2);
+  border: 2px solid var(--border);
+  border-right-color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.nh-map-legend-title { font-size: 9px; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 6px; }
+.nh-map-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.nh-legend-row { display: flex; align-items: center; gap: 8px; }
+.nh-legend-icon { width: 16px; height: 16px; flex: 0 0 16px; }
+.nh-legend-label { color: var(--text); }
+
+/* =========================================================================
+   QUESTS
+   ========================================================================= */
+.nh-quest-list { display: flex; flex-direction: column; gap: 8px; }
+.nh-quest-row {
+  display: flex;
+  gap: 10px;
+  padding: 8px;
+  background: linear-gradient(180deg, var(--panel2), var(--panel));
+  border-left: 3px solid var(--orange);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--ink);
+}
+.nh-quest-mark { flex: 0 0 16px; color: var(--text-dim); font-weight: 700; }
+.nh-quest-done { color: var(--green); }
+.nh-quest-title { font-weight: 700; color: var(--text); }
+.nh-quest-desc { color: var(--text-dim); font-size: clamp(8px, 1.6vmin, 11px); }
+
+/* =========================================================================
+   OPTIONS
+   ========================================================================= */
+.nh-opt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  background: var(--panel2);
+  border: 2px solid var(--border);
+  border-right-color: var(--ink);
+  border-bottom-color: var(--ink);
+  margin-bottom: 12px;
+}
+.nh-opt-label { font-weight: 700; letter-spacing: 1px; color: var(--text); }
+.nh-toggle {
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: 1px;
+  min-width: 54px;
+  padding: 5px 12px;
+  color: var(--ink);
+  border: 2px solid var(--border);
+  border-right-color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.nh-toggle-on { background: linear-gradient(180deg, #8ff4ee, var(--teal)); border-top-color: #cffaf7; border-left-color: #cffaf7; }
+.nh-toggle-off { background: linear-gradient(180deg, var(--panel2), var(--panel)); color: var(--text-dim); }
+.nh-opt-hint { color: var(--text-dim); font-size: clamp(8px, 1.5vmin, 11px); line-height: 1.6; text-align: center; margin-bottom: 14px; }
+.nh-opt-buttons { display: flex; justify-content: center; }
+
+/* =========================================================================
+   SIDE NAV — the column of beveled chrome buttons from the asset sheet
+   (INVENTORY / EQUIP / MAP / QUESTS / OPTIONS / SAVE-EXIT)
+   ========================================================================= */
+.nh-sidenav {
+  position: absolute;
+  top: 50%;
+  right: 3%;
+  transform: translateY(-50%);
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: clamp(96px, 18vmin, 140px);
+}
+.nh-navbtn {
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: 1px;
+  font-size: clamp(8px, 1.6vmin, 12px);
+  text-align: center;
+  padding: 7px 6px;
+  color: var(--text);
+  background: linear-gradient(180deg, var(--panel2), var(--panel));
+  border: 2px solid var(--border);
+  border-top-color: var(--border2);
+  border-left-color: var(--border2);
+  border-right-color: var(--ink);
+  border-bottom-color: var(--ink);
+  text-shadow: 1px 1px 0 var(--ink);
+}
+.nh-navbtn:hover { color: var(--orange); border-color: var(--orange); filter: brightness(1.08); }
+.nh-navbtn:active { transform: translateY(1px); filter: brightness(0.92); }
+
+/* On narrow / short viewports, stack the inventory tooltip below the grid. */
+@media (max-aspect-ratio: 1/1), (max-width: 520px) {
+  .nh-inv-body { flex-direction: column; }
+  .nh-sidenav { display: none !important; }
+}

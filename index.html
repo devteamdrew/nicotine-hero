@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Nicotine Hero — 32-bit Dungeon Crawler</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/ui.css" />
+</head>
+<body>
+  <div id="stage">
+    <div id="frame">
+      <canvas id="game" width="640" height="360"></canvas>
+      <div id="ui-layer"></div>
+    </div>
+  </div>
+
+  <!-- ===== core (orchestrator) ===== -->
+  <script src="js/core/constants.js"></script>
+  <script src="js/core/assets.js"></script>
+  <script src="js/core/engine.js"></script>
+
+  <!-- ===== assets / sprites (agents 1-5) ===== -->
+  <script src="js/assets/sprites_player.js"></script>
+  <script src="js/assets/sprites_enemies.js"></script>
+  <script src="js/assets/tiles.js"></script>
+  <script src="js/assets/sprites_items.js"></script>
+  <script src="js/fx/fx.js"></script>
+
+  <!-- ===== world & entities (agents 6-10) ===== -->
+  <script src="js/world/dungeon.js"></script>
+  <script src="js/systems/inventory.js"></script>
+  <script src="js/entities/player.js"></script>
+  <script src="js/entities/enemies.js"></script>
+  <script src="js/entities/bosses.js"></script>
+
+  <!-- ===== ui (agent 11) ===== -->
+  <script src="js/ui/hud.js"></script>
+  <script src="js/ui/menus.js"></script>
+
+  <!-- ===== title / parallax / audio (agent 12) ===== -->
+  <script src="js/world/parallax.js"></script>
+  <script src="js/systems/audio.js"></script>
+  <script src="js/scenes/title.js"></script>
+
+  <!-- ===== real reference art override (orchestrator) ===== -->
+  <script src="js/assets/art_override.js"></script>
+
+  <!-- ===== integration (orchestrator) ===== -->
+  <script src="js/systems/save.js"></script>
+  <script src="js/scenes/play.js"></script>
+  <script src="js/core/boot.js"></script>
+
+  <script>
+    window.addEventListener('load', function () {
+      NH.start();
+      NH.Game.setScene('boot');
+    });
+  </script>
+</body>
+</html>
